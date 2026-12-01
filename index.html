@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HealthBot 2.0</title>
 <style>
-  body { font-family: Arial, sans-serif; background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; padding: 20px; margin: 0; }
+  body { font-family: Arial, sans-serif; background: #f0f4f8; color: #1e293b; display: flex; justify-content: center; padding: 20px; margin: 0; transition: 0.3s; }
   body.dark { background: #0f172a; color: #f8fafc; }
   .card { background: #ffffff; max-width: 450px; width: 100%; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
   body.dark .card { background: #1e293b; }
@@ -13,10 +13,12 @@
   h2 { font-size: 18px; margin: 20px 0 10px; border-top: 1px solid #cbd5e1; padding-top: 15px; }
   .row { display: flex; gap: 8px; }
   input { flex: 1; padding: 12px; border: 1px solid #94a3b8; border-radius: 10px; font-size: 16px; }
-  button { background: #2563eb; color: #fff; border: none; padding: 12px 16px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; }
+  button { background: #2563eb; color: #fff; border: none; padding: 12px 16px; border-radius: 10px; font-size: 15px; font-weight: bold; cursor: pointer; touch-action: manipulation; }
   button:active { opacity: 0.8; }
   .outline { background: transparent; border: 2px solid #2563eb; color: #2563eb; }
+  body.dark .outline { color: #60a5fa; border-color: #60a5fa; }
   .timer { font-size: 40px; font-weight: bold; text-align: center; margin: 15px 0; color: #2563eb; }
+  body.dark .timer { color: #60a5fa; }
   .box { margin-top: 12px; padding: 12px; border-radius: 10px; background: #e2e8f0; color: #0f172a; font-weight: bold; }
   .stats { display: flex; justify-content: space-around; background: #e2e8f0; color: #0f172a; padding: 12px; border-radius: 12px; margin-bottom: 10px; font-weight: bold; }
 </style>
@@ -26,21 +28,21 @@
 <div class="card">
   <div class="top">
     <h1 style="font-size: 22px; margin: 0;">🤖 HealthBot 2.0</h1>
-    <button onclick="document.body.classList.toggle('dark')">🌓 Тема</button>
+    <button type="button" id="btnTheme">🌓 Тема</button>
   </div>
 
   <div class="row">
     <input type="number" id="mins" placeholder="Хвилин за ПК...">
-    <button onclick="checkTime()">Перевірити</button>
+    <button type="button" id="btnCheck">Перевірити</button>
   </div>
   <div id="msg" class="box" style="display:none;"></div>
 
   <h2>⏳ Таймер перерви</h2>
   <div class="timer" id="clock">45:00</div>
   <div class="row" style="justify-content: center;">
-    <button onclick="runTimer(2700)">45 хв</button>
-    <button class="outline" onclick="runTimer(5)">Тест 5 сек</button>
-    <button class="outline" onclick="stopTimer()">Скинути</button>
+    <button type="button" id="btn45">45 хв</button>
+    <button type="button" class="outline" id="btn5">Тест 5 сек</button>
+    <button type="button" class="outline" id="btnStop">Скинути</button>
   </div>
 
   <h2>💧 Вода та вправи</h2>
@@ -49,17 +51,19 @@
     <span>Вода: <b id="sWater">0</b> / 8 💧</span>
   </div>
   <div class="row">
-    <button style="flex:1" onclick="addWater()">+1 склянка 💧</button>
-    <button class="outline" style="flex:1" onclick="newEx()">Вправа 💡</button>
+    <button type="button" style="flex:1" id="btnWater">+1 склянка 💧</button>
+    <button type="button" class="outline" style="flex:1" id="btnEx">Вправа 💡</button>
   </div>
   <div id="exBox" class="box">Натисни «Вправа», щоб отримати пораду!</div>
 </div>
 
 <script>
-  var total = 0;
-  var water = 0;
-  var tId = null;
-  var list = [
+document.addEventListener("DOMContentLoaded", function() {
+  let total = 0;
+  let water = 0;
+  let tId = null;
+
+  const list = [
     "👀 Подивись у вікно вдалину 20 секунд, потім на кінчик носа.",
     "🧘 Зроби по 5 повільних нахилів голови вліво та вправо.",
     "🚶 Встань, потягнися вгору і пройдися кімнатою 2 хвилини.",
@@ -67,61 +71,84 @@
     "👐 Стисни пальці в кулаки та розтисни 15 разів."
   ];
 
-  function checkTime() {
-    var m = parseInt(document.getElementById("mins").value);
-    var box = document.getElementById("msg");
+  // 1. Зміна теми
+  document.getElementById("btnTheme").addEventListener("click", function() {
+    document.body.classList.toggle("dark");
+  });
+
+  // 2. Перевірка часу
+  document.getElementById("btnCheck").addEventListener("click", function() {
+    const m = parseInt(document.getElementById("mins").value, 10);
+    const box = document.getElementById("msg");
     box.style.display = "block";
+
     if (isNaN(m) || m < 0) {
       box.innerHTML = "❌ Введи правильне число хвилин!";
       return;
     }
-    total = total + m;
-    document.getElementById("sTime").innerHTML = total;
+
+    total += m;
+    document.getElementById("sTime").textContent = total;
+
     if (m < 45) {
       box.innerHTML = "✅ Можна спокійно працювати далі!";
     } else if (m < 60) {
       box.innerHTML = "⚠️ Скоро перерва! Підготуйся до відпочинку.";
     } else {
-      var r = list[Math.floor(Math.random() * list.length)];
+      const r = list[Math.floor(Math.random() * list.length)];
       box.innerHTML = "🛑 Час відпочити 10-15 хв!<br><br>Вправа: " + r;
     }
-  }
+  });
 
-  function addWater() {
-    water = water + 1;
-    document.getElementById("sWater").innerHTML = water;
-  }
+  // 3. Вода
+  document.getElementById("btnWater").addEventListener("click", function() {
+    water += 1;
+    document.getElementById("sWater").textContent = water;
+  });
 
-  function newEx() {
-    var r = list[Math.floor(Math.random() * list.length)];
-    document.getElementById("exBox").innerHTML = r;
+  // 4. Випадкова вправа
+  document.getElementById("btnEx").addEventListener("click", function() {
+    const r = list[Math.floor(Math.random() * list.length)];
+    document.getElementById("exBox").textContent = r;
+  });
+
+  // 5. Таймер
+  function showClock(sec) {
+    let m = Math.floor(sec / 60);
+    let s = sec % 60;
+    if (m < 10) m = "0" + m;
+    if (s < 10) s = "0" + s;
+    document.getElementById("clock").textContent = m + ":" + s;
   }
 
   function runTimer(sec) {
     clearInterval(tId);
     showClock(sec);
     tId = setInterval(function() {
-      sec = sec - 1;
+      sec -= 1;
       showClock(sec);
       if (sec <= 0) {
         clearInterval(tId);
-        alert("🔔 Час вийшов! Пора зробити перерву!");
+        document.getElementById("clock").textContent = "🔔 ПЕРЕРВА!";
+        try { alert("🔔 Час вийшов! Пора зробити перерву!"); } catch(e) {}
       }
     }, 1000);
   }
 
-  function stopTimer() {
-    clearInterval(tId);
-    document.getElementById("clock").innerHTML = "45:00";
-  }
+  document.getElementById("btn45").addEventListener("click", function() {
+    runTimer(2700);
+  });
 
-  function showClock(sec) {
-    var m = Math.floor(sec / 60);
-    var s = sec % 60;
-    if (m < 10) m = "0" + m;
-    if (s < 10) s = "0" + s;
-    document.getElementById("clock").innerHTML = m + ":" + s;
-  }
+  document.getElementById("btn5").addEventListener("click", function() {
+    runTimer(5);
+  });
+
+  document.getElementById("btnStop").addEventListener("click", function() {
+    clearInterval(tId);
+    document.getElementById("clock").textContent = "45:00";
+  });
+});
 </script>
 </body>
 </html>
+
