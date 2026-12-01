@@ -12,8 +12,6 @@
             --primary: #3b82f6;
             --primary-hover: #2563eb;
             --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
             --border: #e2e8f0;
         }
 
@@ -29,7 +27,7 @@
             margin: 0;
             padding: 0;
             font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            transition: background-color 0.3s, color 0.3s;
+            transition: background-color 0.2s, color 0.2s;
         }
 
         body {
@@ -47,7 +45,7 @@
             max-width: 500px;
             width: 100%;
             border-radius: 24px;
-            padding: 30px;
+            padding: 28px;
             box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
             border: 1px solid var(--border);
         }
@@ -60,10 +58,7 @@
         }
 
         h1 {
-            font-size: 1.5rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
+            font-size: 1.4rem;
         }
 
         .theme-btn {
@@ -77,7 +72,7 @@
         }
 
         .section {
-            margin-bottom: 24px;
+            margin-bottom: 22px;
             padding-bottom: 20px;
             border-bottom: 1px solid var(--border);
         }
@@ -89,7 +84,7 @@
         }
 
         h2 {
-            font-size: 1.1rem;
+            font-size: 1.05rem;
             margin-bottom: 12px;
             opacity: 0.9;
         }
@@ -101,7 +96,7 @@
 
         input[type="number"] {
             flex: 1;
-            padding: 12px 16px;
+            padding: 12px 14px;
             border-radius: 12px;
             border: 1px solid var(--border);
             background: var(--bg);
@@ -112,9 +107,9 @@
 
         button.btn {
             background: var(--primary);
-            color: white;
+            color: #ffffff;
             border: none;
-            padding: 12px 20px;
+            padding: 12px 16px;
             border-radius: 12px;
             font-weight: 600;
             cursor: pointer;
@@ -133,12 +128,12 @@
 
         button.btn-outline:hover {
             background: var(--primary);
-            color: white;
+            color: #ffffff;
         }
 
         .alert-box {
-            margin-top: 15px;
-            padding: 15px;
+            margin-top: 14px;
+            padding: 14px;
             border-radius: 12px;
             font-weight: 500;
             display: none;
@@ -149,33 +144,37 @@
             font-size: 2.5rem;
             font-weight: 700;
             text-align: center;
-            margin: 15px 0;
+            margin: 14px 0;
             font-variant-numeric: tabular-nums;
             color: var(--primary);
         }
 
-        .timer-controls {
+        .timer-controls, .action-row {
             display: flex;
             gap: 10px;
             justify-content: center;
         }
 
+        .action-row button {
+            flex: 1;
+        }
+
         .stats-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 15px;
-            margin-bottom: 15px;
+            gap: 12px;
+            margin-bottom: 14px;
         }
 
         .stat-card {
             background: var(--bg);
-            padding: 15px;
+            padding: 14px;
             border-radius: 16px;
             text-align: center;
         }
 
         .stat-value {
-            font-size: 1.6rem;
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--primary);
             margin-bottom: 4px;
@@ -188,7 +187,7 @@
 
         .exercise-box {
             background: var(--bg);
-            padding: 15px;
+            padding: 14px;
             border-radius: 12px;
             margin-top: 12px;
             font-style: italic;
@@ -201,14 +200,14 @@
 <div class="container">
     <div class="header">
         <h1>🤖 HealthBot 2.0</h1>
-        <button class="theme-btn" onclick="toggleTheme()" title="Змінити тему">🌓</button>
+        <button type="button" class="theme-btn" id="themeBtn" title="Змінити тему">🌓</button>
     </div>
 
     <div class="section">
         <h2>⏱️ Перевірка часу за комп'ютером</h2>
         <div class="input-group">
             <input type="number" id="minutesInput" placeholder="Скільки хвилин працюєш?" min="0">
-            <button class="btn" onclick="checkBreak()">Перевірити</button>
+            <button type="button" class="btn" id="checkBtn">Перевірити</button>
         </div>
         <div id="resultBox" class="alert-box"></div>
     </div>
@@ -217,9 +216,9 @@
         <h2>⏳ Таймер фокус-сесії (45 хв)</h2>
         <div class="timer-display" id="timerDisplay">45:00</div>
         <div class="timer-controls">
-            <button class="btn" onclick="startTimer(45)">Старт (45 хв)</button>
-            <button class="btn btn-outline" onclick="startTimer(0.1)">Тест (6 сек)</button>
-            <button class="btn btn-outline" onclick="resetTimer()">Скинути</button>
+            <button type="button" class="btn" id="start45Btn">Старт (45 хв)</button>
+            <button type="button" class="btn btn-outline" id="startTestBtn">Тест (6 сек)</button>
+            <button type="button" class="btn btn-outline" id="resetTimerBtn">Скинути</button>
         </div>
     </div>
 
@@ -235,9 +234,9 @@
                 <div class="stat-label">Випито склянок</div>
             </div>
         </div>
-        <div style="display: flex; gap: 10px;">
-            <button class="btn" style="flex: 1;" onclick="addWater()">+1 склянка води 💧</button>
-            <button class="btn btn-outline" style="flex: 1;" onclick="getExercise()">Нова вправа 💡</button>
+        <div class="action-row">
+            <button type="button" class="btn" id="waterBtn">+1 склянка води 💧</button>
+            <button type="button" class="btn btn-outline" id="exerciseBtn">Нова вправа 💡</button>
         </div>
         <div id="exerciseBox" class="exercise-box">
             Натисни «Нова вправа», щоб отримати пораду для розминки!
@@ -246,6 +245,7 @@
 </div>
 
 <script>
+document.addEventListener("DOMContentLoaded", function() {
     const exercises = [
         "👀 Гімнастика для очей: подивися у вікно вдалину 20 секунд, потім на кінчик носа.",
         "🧘‍♂️ Розминка для шиї: зроби по 5 повільних нахилів голови вліво та вправо.",
@@ -254,79 +254,100 @@
         "👐 Кисті рук: стисни пальці в кулаки та розтисни 15 разів, потруси руками."
     ];
 
-    let totalMinutes = parseInt(localStorage.getItem('totalMinutes')) || 0;
-    let waterGlasses = parseInt(localStorage.getItem('waterGlasses')) || 0;
+    let totalMinutes = 0;
+    let waterGlasses = 0;
     let timerInterval = null;
+
+    try {
+        totalMinutes = parseInt(localStorage.getItem("totalMinutes")) || 0;
+        waterGlasses = parseInt(localStorage.getItem("waterGlasses")) || 0;
+    } catch (e) {}
+
+    function updateStatsUI() {
+        document.getElementById("totalTimeStat").textContent = totalMinutes + " хв";
+        document.getElementById("waterStat").textContent = waterGlasses + " / 8 💧";
+    }
 
     updateStatsUI();
 
-    function toggleTheme() {
-        document.body.classList.toggle('dark');
-    }
+    document.getElementById("themeBtn").addEventListener("click", function() {
+        document.body.classList.toggle("dark");
+    });
 
-    function checkBreak() {
-        const input = document.getElementById('minutesInput');
-        const box = document.getElementById('resultBox');
+    document.getElementById("checkBtn").addEventListener("click", function() {
+        const input = document.getElementById("minutesInput");
+        const box = document.getElementById("resultBox");
         const mins = parseInt(input.value);
 
-        box.style.display = 'block';
+        box.style.display = "block";
 
         if (isNaN(mins) || mins < 0) {
-            box.style.background = 'rgba(239, 68, 68, 0.15)';
-            box.style.color = '#ef4444';
+            box.style.background = "rgba(239, 68, 68, 0.15)";
+            box.style.color = "#ef4444";
             box.innerHTML = "❌ Помилка: введи коректну кількість хвилин!";
             return;
         }
 
         totalMinutes += mins;
-        localStorage.setItem('totalMinutes', totalMinutes);
+        try { localStorage.setItem("totalMinutes", totalMinutes); } catch (e) {}
         updateStatsUI();
 
         if (mins < 45) {
-            box.style.background = 'rgba(16, 185, 129, 0.15)';
-            box.style.color = '#10b981';
+            box.style.background = "rgba(16, 185, 129, 0.15)";
+            box.style.color = "#10b981";
             box.innerHTML = "✅ Ти в нормі! Можна спокійно продовжувати роботу.";
         } else if (mins < 60) {
-            box.style.background = 'rgba(245, 158, 11, 0.15)';
-            box.style.color = '#f59e0b';
+            box.style.background = "rgba(245, 158, 11, 0.15)";
+            box.style.color = "#f59e0b";
             box.innerHTML = "⚠️ Ти працюєш майже годину. Готуйся до перерви!";
         } else if (mins < 120) {
             const randomEx = exercises[Math.floor(Math.random() * exercises.length)];
-            box.style.background = 'rgba(239, 68, 68, 0.15)';
-            box.style.color = '#ef4444';
-            box.innerHTML = `🛑 Час відпочити 10–15 хвилин!<br><br><strong>Рекомендована вправа:</strong><br>${randomEx}`;
+            box.style.background = "rgba(239, 68, 68, 0.15)";
+            box.style.color = "#ef4444";
+            box.innerHTML = "🛑 Час відпочити 10–15 хвилин!<br><br><strong>Рекомендована вправа:</strong><br>" + randomEx;
         } else {
-            box.style.background = 'rgba(239, 68, 68, 0.25)';
-            box.style.color = '#ef4444';
+            box.style.background = "rgba(239, 68, 68, 0.25)";
+            box.style.color = "#ef4444";
             box.innerHTML = "🚨 ТРИВОГА! Ти працюєш понад 2 години без зупинки! Терміново відійди від екрана на 20 хвилин!";
         }
-        input.value = '';
-    }
+        input.value = "";
+    });
 
-    function addWater() {
+    document.getElementById("waterBtn").addEventListener("click", function() {
         waterGlasses++;
-        localStorage.setItem('waterGlasses', waterGlasses);
+        try { localStorage.setItem("waterGlasses", waterGlasses); } catch (e) {}
         updateStatsUI();
         if (waterGlasses === 8) {
             alert("🏆 Вітаємо! Ти виконав(ла) денну норму води (8 склянок)!");
         }
-    }
+    });
 
-    function getExercise() {
-        const randomEx = exercises[Math.floor(Math.random() * exercises.length)];
-        document.getElementById('exerciseBox').innerText = randomEx;
-    }
-
-    function updateStatsUI() {
-        document.getElementById('totalTimeStat').innerText = totalMinutes + ' хв';
-        document.getElementById('waterStat').innerText = `${waterGlasses} / 8 💧`;
-    }
-
-    function startTimer(minutes) {
-        clearInterval(timerInterval);
-        let secondsLeft = Math.round(minutes * 60);
+document.getElementById("exerciseBtn").addEventListener("click", function() {
+const randomEx = exercises[Math.floor(Math.random() * exercises.length)];
+document.getElementById("exerciseBox").textContent = randomEx;
+});
+function updateTimerDisplay(sec) {
+const m = String(Math.floor(sec / 60)).padStart(2, "0");
+const s = String(sec % 60).padStart(2, "0");
+document.getElementById("timerDisplay").textContent = m + ":" + s;
+}
+function playBeep() {
+try {
+const AudioCtx = window.AudioContext || window.webkitAudioContext;
+const ctx = new AudioCtx();
+const osc = ctx.createOscillator();
+osc.type = "sine";
+osc.frequency.setValueAtTime(520, ctx.currentTime);
+osc.connect(ctx.destination);
+osc.start();
+osc.stop(ctx.currentTime + 0.5);
+} catch (e) {}
+}
+function startTimer(secondsTotal) {
+clearInterval(timerInterval);
+let secondsLeft = secondsTotal;
 updateTimerDisplay(secondsLeft);
-timerInterval = setInterval(() => {
+timerInterval = setInterval(function() {
 secondsLeft--;
 updateTimerDisplay(secondsLeft);
 if (secondsLeft <= 0) {
@@ -336,21 +357,14 @@ alert("🔔 ДЗЕНЬ! Час вийшов! Пора зробити перер�
 }
 }, 1000);
 }
-function resetTimer() {
+document.getElementById("start45Btn").addEventListener("click", function() {
+startTimer(45 * 60);
+});
+document.getElementById("startTestBtn").addEventListener("click", function() {
+startTimer(6);
+});
+document.getElementById("resetTimerBtn").addEventListener("click", function() {
 clearInterval(timerInterval);
-document.getElementById('timerDisplay').innerText = "45:00";
-}
-function updateTimerDisplay(sec) {
-const m = Math.floor(sec / 60).toString().padStart(2, '0');
-const s = (sec % 60).toString().padStart(2, '0');
-document.getElementById('timerDisplay').innerText = ${m}:${s};
-}
-function playBeep() {
-const ctx = new (window.AudioContext || window.webkitAudioContext)();
-const osc = ctx.createOscillator();
-osc.type = 'sine';
-osc.frequency.setValueAtTime(520, ctx.currentTime);
-osc.connect(ctx.destination);
-osc.start();
-osc.stop(ctx.currentTime + 0.5);
-}
+document.getElementById("timerDisplay").textContent = "45:00";
+});
+});
